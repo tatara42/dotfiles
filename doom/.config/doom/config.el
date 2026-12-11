@@ -85,3 +85,58 @@
 ;; Mason package manager integration
 (use-package! mason
   :config (mason-setup))
+
+;;; =============================================================================
+;;; Org Mode
+;;; =============================================================================
+
+(after! org
+  ;; Make 'o' and 'O' continue lists and numbered items in Evil normal mode
+  (setq evil-org-special-o/O '(table-row item))
+
+  ;; Auto-continue list items (numbered 1., 2., 3., bullet points, and checkboxes) on RET.
+  ;; Pressing RET on an empty list item cleans up the item bullet and ends the list.
+  (defun +org/return-or-auto-item ()
+    "Continue list items and table rows on RET, or terminate list if item is empty."
+    (interactive)
+    (cond
+     ;; In tables, move to the next row
+     ((org-at-table-p)
+      (org-table-justify-field-maybe)
+      (call-interactively #'org-table-next-row))
+     ;; On an empty list item (e.g. '1. ' or '- '), pressing RET deletes the bullet and finishes the list
+     ((and (org-at-item-p)
+           (string-match-p "^\\s-*\\(?:[0-9]+[.)]\\|[-+*]\\)\\s-*$"
+                           (buffer-substring-no-properties
+                            (line-beginning-position)
+                            (line-end-position))))
+      (delete-region (line-beginning-position) (line-end-position)))
+     ;; On an existing list item, insert the next numbered/bulleted item
+     ((org-at-item-p)
+      (org-insert-item (org-at-item-checkbox-p)))
+     ;; Default Org return behavior
+     (t
+      (org-return electric-indent-mode))))
+
+  (map! :map evil-org-mode-map
+        :i [return] #'+org/return-or-auto-item
+        :i "RET"    #'+org/return-or-auto-item))
+
+
+(after! mu4e
+  (setq mu4e-get-mail-command "mbsync -a"
+        mu4e-update-interval 300 ; sync every 5 minutes (optional)
+        smtpmail-smtp-server "imap.gmail.com"
+        smtpmail-smtp-service 465
+        smtpmail-stream-type 'ssl)
+
+  (set-email-account! "Personal"
+    '((mu4e-sent-folder       . "/Personal/Sent")
+      (mu4e-drafts-folder     . "/Personal/Drafts")
+      (mu4e-trash-folder      . "/Personal/Trash")
+      (mu4e-refile-folder     . "/Personal/Archive")
+      (smtpmail-smtp-user     . "rc2refcell@example.com")
+      (user-mail-address      . "rc2refcell@example.com")
+      (user-full-name         . "Reference Cell")
+      (mu4e-compose-signature . "---\nrefcell"))
+    t)) ; 't' sets this as the default account

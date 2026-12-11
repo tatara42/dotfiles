@@ -47,6 +47,7 @@ vim.keymap.set({ "n", "v" }, "<leader>d", '"_d', { desc = "Delete without yankin
 -- -----------------------------------------------------------------------------
 -- Disable Ex mode (prevent accidental Q press)
 vim.keymap.set("n", "Q", "<nop>", { desc = "Disable Ex mode" })
+vim.keymap.set("n", "<leader>bd", ":bd<CR>", { desc = "Delete Current Buffer" })
 
 -- Search and replace word currently under cursor across entire buffer
 vim.keymap.set("n", "<leader>s", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], {
